@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Environment variables
+.env
+
+# CCTV / video files
+*.mkv
+*.mp4
+*.avi
+*.mov
+
+# Generated media
+media/uploads/
+media/frames/
+media/clips/
+media/reports/
+
+# ML model weights
+*.pt
+*.pth
+*.onnx
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
+Thumbs.db
