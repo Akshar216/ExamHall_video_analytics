@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.venv/
+
+# Django
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+
+# Media & Uploads (exclude temporary files but keep directory structure)
+media/videos/*
+media/evidence_clips/*
+media/reports/*
+media/datasets/*
+media/thumbnails/*
+!media/videos/.gitkeep
+!media/evidence_clips/.gitkeep
+!media/reports/.gitkeep
+!media/datasets/.gitkeep
+!media/thumbnails/.gitkeep
+
+# Testing & Coverage
+.pytest_cache/
+.coverage
+htmlcov/
+*.coverage.*
+
+# IDEs & System
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Environment Variables
+.env

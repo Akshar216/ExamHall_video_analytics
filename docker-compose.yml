@@ -1,0 +1,102 @@
+services:
+  # Local PostgreSQL Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: examshield_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: examshield_db
+      POSTGRES_USER: examshield_user
+      POSTGRES_PASSWORD: examshield_pass
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U examshield_user -d examshield_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Local Redis Broker & Result Backend for Celery
+  redis:
+    image: redis:7-alpine
+    container_name: examshield_redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Django REST API Backend
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: examshield_backend
+    restart: unless-stopped
+    command: >
+      sh -c "python manage.py migrate &&
+             python manage.py seed_demo &&
+             gunicorn --bind 0.0.0.0:8000 --workers 3 --timeout 120 config.wsgi:application"
+    environment:
+      - DEBUG=False
+      - SECRET_KEY=django-insecure-offline-exam-shield-super-secret-key-change-in-prod-!@#$
+      - ALLOWED_HOSTS=*
+      - DJANGO_SETTINGS_MODULE=config.settings.production
+      - DB_ENGINE=django.db.backends.postgresql
+      - DB_NAME=examshield_db
+      - DB_USER=examshield_user
+      - DB_PASSWORD=examshield_pass
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - CELERY_RESULT_BACKEND=redis://redis:6379/0
+      - AI_ENGINE_MODE=mock
+      - AI_ENGINE_VERSION=RF-DETR-SAM2-v2.4.0
+    volumes:
+      - ./media:/app/media
+      - ./staticfiles:/app/staticfiles
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  # Celery Background Worker
+  celery_worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: examshield_celery_worker
+    restart: unless-stopped
+    command: celery -A config worker --loglevel=info --concurrency=2
+    environment:
+      - DJANGO_SETTINGS_MODULE=config.settings.production
+      - DB_ENGINE=django.db.backends.postgresql
+      - DB_NAME=examshield_db
+      - DB_USER=examshield_user
+      - DB_PASSWORD=examshield_pass
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - CELERY_RESULT_BACKEND=redis://redis:6379/0
+      - AI_ENGINE_MODE=mock
+    volumes:
+      - ./media:/app/media
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  redis_data:
