@@ -20,10 +20,22 @@ media/frames/
 media/clips/
 media/reports/
 
-# ML model weights
+# ML model weights & checkpoints
 *.pt
 *.pth
+*.ckpt
 *.onnx
+*.bin
+*.zip
+*.tar
+*.tar.gz
+
+# Datasets & raw images
+train/
+valid/
+test/
+ai_engine/data/
+data/
 
 # Jupyter
 .ipynb_checkpoints/
@@ -31,4 +43,3 @@ media/reports/
 # OS
 .DS_Store
 Thumbs.db
-
