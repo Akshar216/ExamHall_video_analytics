@@ -23,6 +23,11 @@ DJANGO_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django.contrib.sites',
+    'allauth',
+    'allauth.account',
+    'allauth.socialaccount',
+    'allauth.socialaccount.providers.google', # Add Google or other providers as needed
 ]
 
 THIRD_PARTY_APPS = [
@@ -47,8 +52,46 @@ LOCAL_APPS = [
     'apps.dashboard',
 ]
 
-INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
+INSTALLED_APPS = [
 
+    'django.contrib.admin',
+
+    'django.contrib.auth',
+    'django.contrib.contenttypes',
+    'django.contrib.sessions',
+    'django.contrib.messages',
+    'django.contrib.staticfiles',
+    'django.contrib.sites',  # Required for allauth
+    
+    # Third Party Apps
+    'rest_framework',
+    'rest_framework_simplejwt',
+    'corsheaders',
+    'django_filters',
+    'drf_spectacular',
+    'allauth',
+    'allauth.account',
+    'allauth.socialaccount',
+    'allauth.socialaccount.providers.google',
+    
+    # Local Project Apps
+    'apps.accounts',
+    'apps.dashboard',
+    'apps.videos',
+    'apps.processing',
+    'apps.detections',
+    'apps.incidents',
+    'apps.evidence',
+    'apps.reports',
+    'apps.datasets',
+]
+    
+SITE_ID = 1
+
+AUTHENTICATION_BACKENDS = [
+    'django.contrib.auth.backends.ModelBackend',
+    'allauth.account.auth_backends.AuthenticationBackend',
+]
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'corsheaders.middleware.CorsMiddleware',
@@ -58,6 +101,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'allauth.account.middleware.AccountMiddleware',
 ]
 
 ROOT_URLCONF = 'config.urls'
@@ -70,14 +114,13 @@ TEMPLATES = [
         'OPTIONS': {
             'context_processors': [
                 'django.template.context_processors.debug',
-                'django.template.context_processors.request',
+                'django.template.context_processors.request', # Required by allauth
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
             ],
         },
     },
 ]
-
 WSGI_APPLICATION = 'config.wsgi.application'
 ASGI_APPLICATION = 'config.asgi.application'
 
@@ -278,3 +321,24 @@ LOGGING = {
         },
     },
 }
+# 1. Redirect to your custom dashboard after a successful login
+LOGIN_REDIRECT_URL = 'dashboard'
+
+# 2. Skip the intermediary "Sign in with Google" confirmation page
+SOCIALACCOUNT_LOGIN_ON_GET = True
+
+# 3. --- FORCE GOOGLE TO SAVE EMAILS IN DATABASE ---
+ACCOUNT_EMAIL_REQUIRED = True
+ACCOUNT_UNIQUE_EMAIL = True
+SOCIALACCOUNT_QUERY_EMAIL = True
+SOCIALACCOUNT_AUTO_SIGNUP = True
+ACCOUNT_AUTHENTICATION_METHOD = 'email'
+
+# 4. --- SMTP EMAIL SETTINGS (Fixed Backend) ---
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'smtp.gmail.com'
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+EMAIL_HOST_USER = 'poornamsatishsingal@gmail.com'  
+EMAIL_HOST_PASSWORD = 'pkmmbhwbcywkokgn' 
+DEFAULT_FROM_EMAIL = 'poornamsatishsingal@gmail.com'

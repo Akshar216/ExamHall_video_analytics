@@ -1,0 +1,348 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}PrOwL - Dashboard{% endblock %}
+
+{% block content %}
+<style>
+    /* --- Exact Warm Amber Style for Top Stat Cards --- */
+    .stat-card-orange {
+        background: #FEF3C7 !important; /* Soft warm yellow/amber background */
+        color: #78350F !important;
+        border-radius: 14px !important;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04) !important;
+        border: 1px solid #FDE68A !important;
+        padding: 24px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        justify-content: flex-start !important;
+        text-align: left !important;
+    }
+
+    .stat-card-orange .stat-title {
+        color: #92400E !important; /* Deep brown heading */
+        font-weight: 800 !important;
+        font-size: 0.85rem !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.5px !important;
+        margin-bottom: 8px !important;
+        text-align: left !important;
+        width: 100%;
+    }
+
+    .stat-card-orange .stat-value {
+        color: #78350F !important; /* Deep amber value text */
+        font-weight: 800 !important;
+        font-size: 2.4rem !important;
+        text-align: left !important;
+        width: 100%;
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+    }
+
+    .stat-card-orange .stat-unit {
+        color: #94A3B8 !important; /* Muted secondary text */
+        font-weight: 600 !important;
+        font-size: 1rem !important;
+        text-transform: none !important;
+        letter-spacing: 0 !important;
+    }
+
+    /* --- Exact Mint Green Style for Middle Chart Cards --- */
+    .dark-chart-card {
+        background-color: #D1FAE5 !important; /* Soft mint green background */
+        border: 1px solid #A7F3D0 !important;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04) !important;
+        border-radius: 14px !important;
+        color: #065F46 !important;
+        padding: 24px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        justify-content: flex-start !important;
+        text-align: left !important;
+    }
+
+    .dark-chart-card h3 {
+        color: #064E3B !important;
+        font-weight: 800 !important;
+        font-size: 0.9rem !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.5px !important;
+        margin-bottom: 12px !important;
+        text-align: left !important;
+    }
+
+    /* --- Fully White Style for Bottom Alerts Table Card --- */
+    .alerts-card-dark {
+        background-color: #FFFFFF !important; /* Solid clean white */
+        border: 1px solid #E2E8F0 !important;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04) !important;
+        border-radius: 14px !important;
+        color: #0F172A !important;
+        padding: 24px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        justify-content: flex-start !important;
+        text-align: left !important;
+    }
+
+    .alerts-card-dark h3 {
+        color: #1E293B !important;
+        font-weight: 800 !important;
+        font-size: 0.9rem !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.5px !important;
+        margin-bottom: 12px !important;
+        text-align: left !important;
+    }
+
+    /* Custom Tables for White Card */
+    .custom-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.88rem;
+        margin-top: 15px;
+        text-align: left !important;
+    }
+
+    .custom-table th {
+        text-align: left !important;
+        color: #475569 !important;
+        font-weight: 800 !important;
+        padding: 12px 10px;
+        border-bottom: 2px solid #E2E8F0 !important;
+        text-transform: uppercase !important;
+        font-size: 0.75rem !important;
+        letter-spacing: 0.5px !important;
+    }
+
+    .custom-table td {
+        padding: 12px 10px;
+        border-bottom: 1px solid #F1F5F9 !important;
+        color: #1E293B !important;
+        font-weight: 600 !important;
+        text-align: left !important;
+    }
+
+    /* Badges */
+    .badge-high { 
+        background: #FEE2E2 !important; 
+        color: #EF4444 !important; 
+        padding: 4px 10px !important; 
+        border-radius: 6px !important; 
+        font-size: 0.75rem !important; 
+        font-weight: 700 !important; 
+    }
+    
+    .badge-medium { 
+        background: #FEF3C7 !important; 
+        color: #D97706 !important; 
+        padding: 4px 10px !important; 
+        border-radius: 6px !important; 
+        font-size: 0.75rem !important; 
+        font-weight: 700 !important; 
+    }
+
+    /* Search input inside the white alerts card */
+    .alerts-card-dark .header-search {
+        background-color: #F8FAFC !important;
+        border: 1px solid #CBD5E1 !important;
+        border-radius: 12px !important;
+        width: 280px !important;
+        margin: 0 !important;
+        padding: 5px 12px !important;
+    }
+    
+    .alerts-card-dark .header-search input {
+        color: #0F172A !important;
+        background: transparent !important;
+        font-weight: 600 !important;
+        font-size: 0.85rem !important;
+    }
+    
+    .alerts-card-dark .header-search i {
+        color: #64748B !important;
+        font-size: 0.85rem !important;
+    }
+
+    /* Chart / Timeline Placeholders matching mint green tone */
+    .dark-chart-card div[style*="dashed"] {
+        border: 1.5px dashed #6EE7B7 !important;
+        color: #065F46 !important;
+        background-color: #ECFDF5 !important;
+        width: 100%;
+    }
+
+    /* Custom Action Buttons */
+    .action-btn-view {
+        background: var(--accent-blue) !important;
+        color: #FFF !important;
+        border: none !important;
+        padding: 6px 14px !important;
+        border-radius: 6px !important;
+        font-size: 0.75rem !important;
+        font-weight: 700 !important;
+        cursor: pointer;
+        margin-right: 6px;
+    }
+
+    .action-btn-escalate {
+        background: #FEE2E2 !important;
+        color: #991B1B !important;
+        border: 1px solid #FCA5A5 !important;
+        padding: 6px 14px !important;
+        border-radius: 6px !important;
+        font-size: 0.75rem !important;
+        font-weight: 700 !important;
+        cursor: pointer;
+    }
+</style>
+
+<div class="dashboard-wrapper">
+    <!-- Left Navigation Sidebar -->
+    <aside class="sidebar">
+        <div class="brand-logo">
+            <img src="{% static 'images/prowl_logo.png' %}" alt="PrOwL Logo">
+        </div>
+        
+        <nav class="sidebar-nav">
+    <ul>
+        <li><a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"><i class="fa-solid fa-table-cells-large"></i> Dashboard</a></li>
+        <li><a href="{% url 'analytics' %}" class="{% if request.resolver_match.url_name == 'analytics' %}active{% endif %}"><i class="fa-solid fa-video"></i> Analytics</a></li>
+        <li><a href="{% url 'upload' %}" class="{% if request.resolver_match.url_name == 'upload' %}active{% endif %}"><i class="fa-solid fa-cloud-arrow-up"></i> Upload</a></li>
+        <li><a href="{% url 'reports' %}" class="{% if request.resolver_match.url_name == 'reports' %}active{% endif %}"><i class="fa-regular fa-file-lines"></i> <span data-i18n="nav_reports">Reports</span></a></li>
+        <li><a href="{% url 'settings' %}" class="{% if request.resolver_match.url_name == 'settings' %}active{% endif %}"><i class="fa-solid fa-gear"></i> <span data-i18n="nav_settings">Settings</span></a></li>
+    </ul>
+</nav>
+
+        <div class="logout-container" style="margin-top: auto; margin-bottom: 10px;">
+            <a href="{% url 'logout' %}" style="display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 12px; font-size: 0.95rem; font-weight: 700; color: #EF4444; background: #FEE2E2; text-decoration: none; transition: 0.2s;">
+                <i class="fa-solid fa-right-from-bracket"></i> Logout
+            </a>
+        </div>
+
+        <img src="{% static 'images/owl_watermark.png' %}" alt="" class="sidebar-watermark">
+    </aside>
+
+    <!-- Main Dashboard Area -->
+    <main class="main-content">
+        <header class="top-header">
+            <div class="header-search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" placeholder="search">
+            </div>
+
+            <div class="header-user">
+                <div class="user-avatar">
+                    <i class="fa-solid fa-user"></i>
+                </div>
+                <div class="user-meta">
+                    <div class="name">{{ user.get_full_name|default:user.username }}</div>
+                    <div class="id">Agent Id : {{ user.id|stringformat:"04d" }}</div>
+                </div>
+            </div>
+        </header>
+
+        <h1 class="page-greeting" style="text-align: left;">Hey {{ user.first_name|default:user.username }},</h1>
+
+        <section class="metric-row">
+            <div class="stat-card-orange">
+                <div class="stat-title">Active Sessions</div>
+                <div class="stat-value">1482</div>
+            </div>
+            <div class="stat-card-orange">
+                <div class="stat-title">Unresolved High-Risk Alerts</div>
+                <div class="stat-value">27</div>
+            </div>
+            <div class="stat-card-orange">
+                <div class="stat-title">Average Detection Time</div>
+                <div class="stat-value">1.2 <span class="stat-unit">hr/clip(1hr)</span></div>
+            </div>
+        </section>
+
+        <section class="charts-row">
+            <div class="dark-chart-card">
+                <h3>Alert by Severity (Last 7 Days)</h3>
+                <div style="font-size: 2rem; font-weight: 800; margin-bottom: 10px; color: #064E3B; text-align: left; width: 100%;">3,240 <span style="font-size: 0.9rem; color: #047857; font-weight: 700;">Total Alerts</span></div>
+                <p style="color: #DC2626; font-size: 0.85rem; font-weight: 700; text-align: left; width: 100%;">Weekly Trend: &uarr; 12% High Risk</p>
+            </div>
+            <div class="dark-chart-card">
+                <h3>Alert Activity (Last 24hrs)</h3>
+                <div style="height: 120px; display: flex; align-items: center; justify-content: center; border-radius: 8px; width: 100%;">
+                    [ Real-time Activity Timeline ]
+                </div>
+            </div>
+        </section>
+
+        <section class="alerts-card-dark">
+            <div class="alerts-header" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                <h3>Recent High-Priority Alerts</h3>
+                <div class="header-search">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" placeholder="search alerts">
+                </div>
+            </div>
+
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Session Name</th>
+                        <th>User</th>
+                        <th>Violation Type</th>
+                        <th>Severity</th>
+                        <th>Time</th>
+                        <th>Agent</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>100301</td>
+                        <td>Session Name 1</td>
+                        <td>Jorden Rons</td>
+                        <td>Secondary Device</td>
+                        <td><span class="badge-high">High</span></td>
+                        <td>09:30:12 AM</td>
+                        <td>A. Gupta</td>
+                        <td>
+                            <button class="action-btn-view">View</button>
+                            <button class="action-btn-escalate">Escalate</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>100302</td>
+                        <td>Session Name 2</td>
+                        <td>Suhan Bans</td>
+                        <td>Voice Anomaly</td>
+                        <td><span class="badge-high">High</span></td>
+                        <td>09:30:12 AM</td>
+                        <td>A. Gupta</td>
+                        <td>
+                            <button class="action-btn-view">View</button>
+                            <button class="action-btn-escalate">Escalate</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>100303</td>
+                        <td>Session Name 3</td>
+                        <td>Homeni Leakless</td>
+                        <td>Screen Copy</td>
+                        <td><span class="badge-medium">Medium</span></td>
+                        <td>09:30:12 AM</td>
+                        <td>A. Gupta</td>
+                        <td>
+                            <button class="action-btn-view">View</button>
+                            <button class="action-btn-escalate">Escalate</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
+</div>
+{% endblock %}
