@@ -3,6 +3,7 @@ from django.urls import path, include
 from django.views.generic import TemplateView
 from django.conf import settings
 from django.conf.urls.static import static
+from django.contrib.auth import views as auth_views
 from drf_spectacular.views import (
     SpectacularAPIView,
     SpectacularRedocView,
@@ -52,6 +53,10 @@ urlpatterns = [
     path('api/reports/', include('apps.reports.urls')),
     path('api/datasets/', include('apps.datasets.urls')),
     path('api/', include('apps.dashboard.urls')),
+
+    path('login/admin/', auth_views.LoginView.as_view(template_name='login_admin.html'), name='login_admin'),
+    path('login/investigator/', auth_views.LoginView.as_view(template_name='login_investigator.html'), name='login_investigator'),
+    path('login/operator/', auth_views.LoginView.as_view(template_name='login_operator.html'), name='login_operator'),
 ]
 
 # Serve media files in development / offline environment

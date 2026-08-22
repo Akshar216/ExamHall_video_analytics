@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}PrOwL - Administrator Login{% endblock %}
+
+{% block content %}
+<style>
+    /* Exact same background and card CSS as before */
+    .auth-page-wrapper { min-height: 100vh; width: 100vw; background-color: #DCEFFF; position: relative; display: flex; align-items: center; justify-content: center; font-family: 'Plus Jakarta Sans', sans-serif; overflow: hidden; }
+    .bg-gradient-lines { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; opacity: 0.75; }
+    .auth-card { background: #CDD1D5; padding: 40px 45px; border-radius: 20px; width: 100%; max-width: 400px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.05); z-index: 10; box-sizing: border-box; }
+    .auth-card img.logo { height: 40px; margin-bottom: 20px; }
+    .auth-card h2 { font-weight: 800; font-size: 1.6rem; color: #000; margin-bottom: 8px; margin-top: 0; }
+    .auth-card p { color: #333; font-size: 0.85rem; line-height: 1.4; margin-bottom: 25px; font-weight: 500; }
+    .auth-input { width: 100%; padding: 14px 16px; margin-bottom: 15px; border: none; border-radius: 8px; font-size: 0.9rem; background: #FFF; box-sizing: border-box; outline: none; }
+    .auth-input::placeholder { color: #A0AAB5; }
+    .forgot-link { display: block; text-align: left; font-size: 0.8rem; color: #333; text-decoration: underline; margin-bottom: 20px; font-weight: 600; }
+    .auth-btn { width: 100%; padding: 14px; background: #2D2D2D; color: #FFF; border: none; border-radius: 8px; font-weight: 600; font-size: 0.9rem; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 10px; transition: background 0.2s; }
+    .auth-btn:hover { background: #1a1a1a; }
+    .error-msg { color: #DC2626; font-size: 0.85rem; margin-bottom: 15px; font-weight: bold; }
+    .role-badge { display: inline-block; background: #1F2937; color: #FFF; font-size: 0.7rem; font-weight: 700; padding: 4px 10px; border-radius: 12px; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 1px; }
+</style>
+
+<div class="auth-page-wrapper">
+    <!-- SVG Lines -->
+    <svg class="bg-gradient-lines" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" preserveAspectRatio="none">
+        <defs><linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#4ade80"/><stop offset="50%" stop-color="#a855f7"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient><linearGradient id="g2" x1="100%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#f43f5e"/><stop offset="50%" stop-color="#fb923c"/><stop offset="100%" stop-color="#818cf8"/></linearGradient></defs>
+        <path d="M-100,200 C300,50 400,600 700,400 C1000,200 1100,700 1500,500" fill="none" stroke="url(#g1)" stroke-width="8" stroke-linecap="round" />
+        <path d="M-50,600 C400,800 600,200 900,450 C1200,700 1300,100 1500,250" fill="none" stroke="url(#g2)" stroke-width="6" stroke-linecap="round" opacity="0.8" />
+    </svg>
+
+    <div class="auth-card">
+        <img src="{% static 'images/prowl_logo.png' %}" alt="PrOwL Logo" class="logo"><br>
+        <span class="role-badge" style="background: #3B82F6;">Review & Audit</span>
+        <h2>Investigator Login</h2>
+        <p>Secure portal to confirm incidents, generate official PDF reports, and inspect evidence.</p>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="error-msg">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST" action="">
+            {% csrf_token %}
+            <input type="hidden" name="role" value="investigator">
+            
+            <input type="text" name="username" class="auth-input" placeholder="Investigator Email" required>
+            <input type="password" name="password" class="auth-input" placeholder="Passcode" required>
+            
+            <a href="{% url 'account_reset_password' %}" class="forgot-link">Forgot password?</a>
+
+            <button type="submit" class="auth-btn">
+                <i class="fa-solid fa-magnifying-glass"></i> <span>Access Case Files</span>
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}
