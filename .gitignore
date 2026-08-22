@@ -1,12 +1,22 @@
 # Python
 __pycache__/
 *.py[cod]
-.venv/
-venv/
+*$py.class
+*.so
+.Python
 env/
+venv/
+ENV/
+.venv/
 
-# Environment variables
+# Environment Variables
 .env
+
+# Django
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
 
 # CCTV / video files
 *.mkv
@@ -14,11 +24,21 @@ env/
 *.avi
 *.mov
 
-# Generated media
+# Generated media and run outputs
 media/uploads/
 media/frames/
 media/clips/
 media/reports/
+media/videos/*
+media/evidence_clips/*
+media/datasets/*
+media/thumbnails/*
+!media/videos/.gitkeep
+!media/evidence_clips/.gitkeep
+!media/reports/.gitkeep
+!media/datasets/.gitkeep
+!media/thumbnails/.gitkeep
+outputs/
 
 # ML model weights & checkpoints
 *.pt
@@ -37,9 +57,19 @@ test/
 ai_engine/data/
 data/
 
+# Testing & Coverage
+.pytest_cache/
+.coverage
+htmlcov/
+*.coverage.*
+
 # Jupyter
 .ipynb_checkpoints/
 
-# OS
+# IDEs & System
+.vscode/
+.idea/
+*.swp
+*.swo
 .DS_Store
 Thumbs.db

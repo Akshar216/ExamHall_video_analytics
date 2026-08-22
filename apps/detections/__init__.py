@@ -1,0 +1,1 @@
+"""Detections application package."""
