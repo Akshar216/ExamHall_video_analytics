@@ -1,0 +1,344 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}PrOwL - Agent Settings{% endblock %}
+
+{% block content %}
+<style>
+    /* Settings Hub Layout */
+    .settings-container {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        max-width: 1000px;
+        margin: 0 auto;
+        padding-bottom: 40px;
+    }
+
+    .settings-card {
+        background: #FFFFFF;
+        border-radius: var(--radius-lg);
+        padding: 30px;
+        box-shadow: var(--shadow-soft);
+        border: 1px solid #E2E8F0;
+        text-align: left;
+    }
+
+    .settings-card h3 {
+        font-size: 1.1rem;
+        font-weight: 800;
+        color: #0F172A;
+        margin-bottom: 6px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .settings-desc {
+        font-size: 0.85rem;
+        color: #64748B;
+        margin-bottom: 24px;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .form-group.full-width {
+        grid-column: span 2;
+    }
+
+    .form-label {
+        font-size: 0.75rem;
+        font-weight: 800;
+        color: #475569;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .form-input {
+        background: #F8FAFC;
+        border: 1px solid #CBD5E1;
+        border-radius: 12px;
+        padding: 12px 16px;
+        font-size: 0.9rem;
+        color: #0F172A;
+        font-weight: 600;
+        outline: none;
+        transition: border-color 0.2s;
+    }
+
+    .form-input:focus {
+        border-color: #3B82F6;
+        background: #FFFFFF;
+    }
+
+    .username-status {
+        font-size: 0.75rem;
+        font-weight: 700;
+        margin-top: 4px;
+    }
+
+    .toggle-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 14px 0;
+        border-bottom: 1px solid #F1F5F9;
+    }
+
+    .toggle-row:last-child {
+        border-bottom: none;
+    }
+
+    .toggle-switch {
+        position: relative;
+        display: inline-block;
+        width: 46px;
+        height: 24px;
+    }
+
+    .toggle-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background-color: #CBD5E1;
+        transition: .3s;
+        border-radius: 24px;
+    }
+
+    .slider:before {
+        position: absolute;
+        content: "";
+        height: 18px;
+        width: 18px;
+        left: 3px;
+        bottom: 3px;
+        background-color: WHITE;
+        transition: .3s;
+        border-radius: 50%;
+    }
+
+    input:checked + .slider {
+        background-color: #3B82F6;
+    }
+
+    input:checked + .slider:before {
+        transform: translateX(22px);
+    }
+
+    .btn-save {
+        background: #3B82F6;
+        color: #FFFFFF;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 12px;
+        font-weight: 800;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: background 0.2s;
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
+
+    .btn-save:hover {
+        background: #2563EB;
+    }
+</style>
+
+<div class="dashboard-wrapper">
+    <!-- Main Left Navigation Sidebar -->
+    <aside class="sidebar">
+        <div class="brand-logo">
+            <img src="{% static 'images/prowl_logo.png' %}" alt="PrOwL Logo">
+        </div>
+        
+        <nav class="sidebar-nav">
+            <ul>
+                <li><a href="{% url 'dashboard' %}"><i class="fa-solid fa-table-cells-large"></i> <span data-i18n="nav_dashboard">Dashboard</span></a></li>
+                <li><a href="{% url 'analytics' %}"><i class="fa-solid fa-video"></i> <span data-i18n="nav_analytics">Analytics</span></a></li>
+                <li><a href="{% url 'upload' %}"><i class="fa-solid fa-cloud-arrow-up"></i> <span data-i18n="nav_upload">Upload</span></a></li>
+                <li><a href="{% url 'reports' %}"><i class="fa-regular fa-file-lines"></i> <span data-i18n="nav_reports">Reports</span></a></li>
+                <li><a href="{% url 'settings' %}" class="active"><i class="fa-solid fa-gear"></i> <span data-i18n="nav_settings">Settings</span></a></li>
+            </ul>
+        </nav>
+
+        <div class="logout-container" style="margin-top: auto; margin-bottom: 10px;">
+            <a href="{% url 'logout' %}" style="display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 12px; font-size: 0.95rem; font-weight: 700; color: #EF4444; background: #FEE2E2; text-decoration: none;">
+                <i class="fa-solid fa-right-from-bracket"></i> <span data-i18n="logout">Logout</span>
+            </a>
+        </div>
+
+        <img src="{% static 'images/owl_watermark.png' %}" alt="" class="sidebar-watermark">
+    </aside>
+
+    <!-- Main Settings Content Area -->
+    <main class="main-content">
+        <header class="top-header">
+            <div class="header-search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" placeholder="search settings..." data-i18n-placeholder="search_settings_placeholder">
+            </div>
+
+            <!-- Language Dropdown -->
+            <div class="language-picker" style="display: flex; align-items: center; gap: 6px; background: #FFFFFF; padding: 8px 14px; border-radius: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.03);">
+                <i class="fa-solid fa-globe" style="color: var(--text-muted);"></i>
+                <select id="languageSelect" onchange="changeLanguage(this.value)" style="border: none; background: transparent; font-weight: 700; font-size: 0.85rem; color: #111827; outline: none; cursor: pointer;">
+                    <option value="en">English</option>
+                    <option value="hi">हिंदी (Hindi)</option>
+                    <option value="es">Español (Spanish)</option>
+                    <option value="fr">Français (French)</option>
+                </select>
+            </div>
+
+            <div class="header-user">
+                <div class="user-avatar">
+                    <i class="fa-solid fa-user"></i>
+                </div>
+                <div class="user-meta">
+                    <div class="name">{{ user.get_full_name|default:user.username }}</div>
+                    <div class="id">Agent Id : {{ user.id|stringformat:"04d" }}</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Settings Container Hub -->
+        <div class="settings-container">
+            
+            <div style="text-align: left;">
+                <h1 class="page-greeting" style="font-size: 1.8rem; margin-bottom: 4px;">Agent Control Center</h1>
+                <p style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Manage your proctor identity, security parameters, and AI detection filters.</p>
+            </div>
+
+            <!-- SECTION 1: Personal Data & Username Validation -->
+            <div class="settings-card">
+                <h3><i class="fa-solid fa-user-shield" style="color: #3B82F6;"></i> Agent Identity & Credentials</h3>
+                <p class="settings-desc">Update your display name, official agent email, and username handle. Usernames are validated in real-time to ensure uniqueness across the precinct registry.</p>
+                
+                <form id="profileSettingsForm" onsubmit="handleProfileSave(event)">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">First Name</label>
+                            <input type="text" class="form-input" value="{{ user.first_name|default:'Super' }}">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Last Name</label>
+                            <input type="text" class="form-input" value="{{ user.last_name|default:'Man' }}">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Username Handle</label>
+                            <input type="text" id="usernameInput" class="form-input" value="{{ user.username|default:'super_agent' }}" oninput="checkUsernameAvailability(this.value)">
+                            <div id="usernameStatus" class="username-status" style="color: #10B981;"><i class="fa-solid fa-circle-check"></i> Username is available</div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Official Email Address</label>
+                            <input type="email" class="form-input" value="{{ user.email|default:'agent.super@prowl.ai' }}">
+                        </div>
+                    </div>
+                    <div style="margin-top: 20px; display: flex; justify-content: flex-end;">
+                        <button type="submit" class="btn-save">Save Profile Changes</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- SECTION 2: AI Detection Thresholds & Model Customization -->
+            <div class="settings-card">
+                <h3><i class="fa-solid fa-brain" style="color: #8B5CF6;"></i> RF-DETR & SAM2 Engine Tuning</h3>
+                <p class="settings-desc">Configure automated proctoring thresholds, anomaly sensitivity, and telemetry dispatch rules.</p>
+                
+                <div class="toggle-row">
+                    <div>
+                        <div style="font-weight: 800; font-size: 0.9rem; color: #1E293B;">High-Sensitivity Secondary Device Flagging</div>
+                        <div style="font-size: 0.75rem; color: #64748B;">Instantly escalate alerts when mobile or tablet keypoints cross confidence bounds (>85%).</div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="toggle-row">
+                    <div>
+                        <div style="font-weight: 800; font-size: 0.9rem; color: #1E293B;">Acoustic Voice Anomaly Detection</div>
+                        <div style="font-size: 0.75rem; color: #64748B;">Analyze audio waveforms in real time to catch unauthorized speech spikes during exams.</div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="toggle-row">
+                    <div>
+                        <div style="font-weight: 800; font-size: 0.9rem; color: #1E293B;">Auto-Dispatch Incident Logs to Central Precinct</div>
+                        <div style="font-size: 0.75rem; color: #64748B;">Automatically log critical security violations into the active database without manual review.</div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- SECTION 3: Security & Passcode Management -->
+            <div class="settings-card">
+                <h3><i class="fa-solid fa-shield-halved" style="color: #EF4444;"></i> Security & Passcode Management</h3>
+                <p class="settings-desc">Update your cryptographic session passcode to secure your terminal session.</p>
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Current Passcode</label>
+                        <input type="password" class="form-input" placeholder="••••••••••••">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">New Secure Passcode</label>
+                        <input type="password" class="form-input" placeholder="••••••••••••">
+                    </div>
+                </div>
+                <div style="margin-top: 20px; display: flex; justify-content: flex-end;">
+                    <button type="button" onclick="alert('Passcode updated successfully!')" class="btn-save" style="background: #10B981; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);">Update Passcode</button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+
+<!-- Mock Frontend Script for Username Validation & Save Action -->
+<script>
+    function checkUsernameAvailability(val) {
+        const statusDiv = document.getElementById('usernameStatus');
+        // Simulated taken usernames list for testing
+        const takenUsernames = ['admin', 'superman', 'root', 'agent_prowl', 'prowl_admin'];
+        
+        if (val.trim() === '') {
+            statusDiv.innerHTML = '<i class="fa-solid fa-circle-xmark"></i> Username cannot be blank';
+            statusDiv.style.color = '#EF4444';
+        } else if (takenUsernames.includes(val.toLowerCase().trim())) {
+            statusDiv.innerHTML = '<i class="fa-solid fa-circle-xmark"></i> Username already exists! Choose another.';
+            statusDiv.style.color = '#EF4444';
+        } else {
+            statusDiv.innerHTML = '<i class="fa-solid fa-circle-check"></i> Username is available';
+            statusDiv.style.color = '#10B981';
+        }
+    }
+
+    function handleProfileSave(e) {
+        e.preventDefault();
+        alert('Agent profile and personal data preferences updated successfully!');
+    }
+</script>
+{% endblock %}
