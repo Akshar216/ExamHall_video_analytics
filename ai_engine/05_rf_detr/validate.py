@@ -91,7 +91,7 @@ def main():
     print("Unexpected keys:", len(unexpected))
 
     if len(missing) == 0:
-        print("✓ All required weights loaded")
+        print("[OK] All required weights loaded")
 
     else:
         print("\nFirst missing keys:")
