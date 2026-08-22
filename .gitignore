@@ -9,16 +9,28 @@ venv/
 ENV/
 .venv/
 
+# Environment Variables
+.env
+
 # Django
 *.log
 local_settings.py
 db.sqlite3
 db.sqlite3-journal
 
-# Media & Uploads (exclude temporary files but keep directory structure)
+# CCTV / video files
+*.mkv
+*.mp4
+*.avi
+*.mov
+
+# Generated media and run outputs
+media/uploads/
+media/frames/
+media/clips/
+media/reports/
 media/videos/*
 media/evidence_clips/*
-media/reports/*
 media/datasets/*
 media/thumbnails/*
 !media/videos/.gitkeep
@@ -26,12 +38,33 @@ media/thumbnails/*
 !media/reports/.gitkeep
 !media/datasets/.gitkeep
 !media/thumbnails/.gitkeep
+outputs/
+
+# ML model weights & checkpoints
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.bin
+*.zip
+*.tar
+*.tar.gz
+
+# Datasets & raw images
+train/
+valid/
+test/
+ai_engine/data/
+data/
 
 # Testing & Coverage
 .pytest_cache/
 .coverage
 htmlcov/
 *.coverage.*
+
+# Jupyter
+.ipynb_checkpoints/
 
 # IDEs & System
 .vscode/
@@ -40,6 +73,3 @@ htmlcov/
 *.swo
 .DS_Store
 Thumbs.db
-
-# Environment Variables
-.env
