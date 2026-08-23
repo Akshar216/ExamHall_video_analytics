@@ -1,0 +1,35 @@
+{
+  "video_id": "01.Candidate was found using a mobile phone in the examination hall",
+  "input_directory": "D:\\Dristi ai\\Project1\\Project1\\outputs\\01_preprocessing\\01.Candidate was found using a mobile phone in the examination hall",
+  "total_frames_processed": 274,
+  "frames_with_motion": 273,
+  "frames_without_motion": 1,
+  "total_motion_regions": 1282,
+  "average_regions_per_motion_frame": 4.7,
+  "config": {
+    "method": "MOG2",
+    "history": 200,
+    "var_threshold": 36.0,
+    "dist2_threshold": 400.0,
+    "detect_shadows": false,
+    "learning_rate": -1.0,
+    "gaussian_blur_kernel": [
+      5,
+      5
+    ],
+    "gaussian_blur_sigma": 0.0,
+    "morph_kernel_size": [
+      5,
+      5
+    ],
+    "morph_iterations": 2,
+    "min_region_area": 350,
+    "max_region_area_ratio": 0.95,
+    "merge_overlapping_boxes": true,
+    "merge_iou_threshold": 0.15,
+    "save_motion_masks": true,
+    "save_annotated_frames": true,
+    "default_output_root": "outputs/02_motion_detection"
+  },
+  "output_json": "D:\\Dristi ai\\Project1\\Project1\\outputs\\02_motion_detection\\01.Candidate was found using a mobile phone in the examination hall\\motion_detection.json"
+}

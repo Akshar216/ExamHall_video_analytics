@@ -1,0 +1,264 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}PrOwL - AI Exam Security{% endblock %}
+
+{% block content %}
+<style>
+    /* Global Reset & Typography */
+    body, html {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        background-color: #0A0F16; /* Deep rich dark background */
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        color: #FFFFFF;
+        overflow-x: hidden;
+    }
+
+    /* Abstract Animated Background */
+    .bg-blobs {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: 0;
+        overflow: hidden;
+        pointer-events: none;
+    }
+    .blob {
+        position: absolute;
+        filter: blur(80px);
+        opacity: 0.4;
+        animation: float 10s infinite ease-in-out alternate;
+    }
+    .blob-1 { top: -10%; left: -10%; width: 500px; height: 500px; background: #38bdf8; }
+    .blob-2 { bottom: -20%; right: -10%; width: 600px; height: 600px; background: #a855f7; animation-delay: -5s; }
+
+    @keyframes float {
+        0% { transform: translate(0, 0) scale(1); }
+        100% { transform: translate(30px, 50px) scale(1.1); }
+    }
+
+    /* Navbar */
+    .navbar {
+        position: relative;
+        z-index: 10;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 25px 5vw;
+        background: rgba(10, 15, 22, 0.5);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .navbar img { height: 35px; filter: invert(1); /* Makes the black logo white */ }
+    .nav-links { display: flex; gap: 20px; align-items: center; }
+    .nav-link { color: #A0AAB5; text-decoration: none; font-weight: 600; font-size: 0.9rem; transition: color 0.3s; }
+    .nav-link:hover { color: #FFF; }
+    .btn-primary {
+        background: #FFF;
+        color: #000;
+        padding: 10px 24px;
+        border-radius: 30px;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+    }
+    .btn-primary:hover {
+        background: #38bdf8;
+        color: #FFF;
+        box-shadow: 0 0 20px rgba(56, 189, 248, 0.4);
+    }
+
+    /* Hero Section */
+    .hero {
+        position: relative;
+        z-index: 10;
+        text-align: center;
+        padding: 120px 20px 80px;
+        max-width: 900px;
+        margin: 0 auto;
+    }
+    .hero-badge {
+        display: inline-block;
+        padding: 6px 16px;
+        background: rgba(56, 189, 248, 0.1);
+        color: #38bdf8;
+        border: 1px solid rgba(56, 189, 248, 0.3);
+        border-radius: 30px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        margin-bottom: 25px;
+    }
+    .hero h1 {
+        font-size: 4rem;
+        font-weight: 800;
+        line-height: 1.1;
+        margin: 0 0 20px;
+        background: linear-gradient(to right, #FFF, #A0AAB5);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+        font-size: 1.2rem;
+        color: #A0AAB5;
+        font-weight: 500;
+        margin-bottom: 40px;
+        line-height: 1.6;
+    }
+
+    /* Typing Effect Cursor */
+    .cursor { display: inline-block; width: 3px; background-color: #38bdf8; animation: blink 1s step-end infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    /* Interactive Role Cards (Glassmorphism) */
+    .roles-grid {
+        position: relative;
+        z-index: 10;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 30px;
+        padding: 0 5vw 100px;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    .role-card {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 20px;
+        padding: 40px 30px;
+        text-align: left;
+        backdrop-filter: blur(20px);
+        text-decoration: none;
+        color: #FFF;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        cursor: pointer;
+    }
+    .role-card:hover {
+        transform: translateY(-10px);
+        background: rgba(255, 255, 255, 0.05);
+        border-color: rgba(56, 189, 248, 0.5);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.4), 0 0 20px rgba(56, 189, 248, 0.1) inset;
+    }
+    .role-icon {
+        width: 60px;
+        height: 60px;
+        background: rgba(255,255,255,0.05);
+        border-radius: 15px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 1.5rem;
+        margin-bottom: 20px;
+        color: #38bdf8;
+    }
+    .role-card:nth-child(2) .role-icon { color: #a855f7; }
+    .role-card:nth-child(3) .role-icon { color: #4ade80; }
+    
+    .role-card h3 { font-size: 1.4rem; font-weight: 700; margin: 0 0 10px; }
+    .role-card p { font-size: 0.9rem; color: #A0AAB5; line-height: 1.5; margin: 0 0 25px; }
+    .role-arrow { font-size: 0.85rem; font-weight: 700; color: #FFF; display: flex; align-items: center; gap: 8px; }
+    .role-card:hover .role-arrow { color: #38bdf8; }
+    .role-card:nth-child(2):hover .role-arrow { color: #a855f7; }
+    .role-card:nth-child(3):hover .role-arrow { color: #4ade80; }
+</style>
+
+<!-- Background Blobs -->
+<div class="bg-blobs">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+</div>
+
+<!-- Navigation -->
+<nav class="navbar">
+    <img src="{% static 'images/prowl_logo.png' %}" alt="PrOwL Logo">
+    <div class="nav-links">
+        <a href="{% url 'login' %}" class="nav-link">Agent Login</a>
+        <a href="{% url 'signup' %}" class="btn-primary">Register System</a>
+    </div>
+</nav>
+
+<!-- Hero Section -->
+<section class="hero">
+    <div class="hero-badge">PrOwL Engine v2.4.0 Live</div>
+    <h1>Apex Video Analytics for <br><span id="typewriter"></span><span class="cursor">&nbsp;</span></h1>
+    <p>Upload exam hall footage, leverage local AI models (RF-DETR + SAM2), and generate multi-factor risk scores with zero cloud dependency.</p>
+</section>
+
+<!-- Dedicated Role Portals -->
+<div class="roles-grid">
+    <!-- Operator Card -->
+    <a href="{% url 'login' %}" class="role-card">
+        <div class="role-icon"><i class="fa-solid fa-video"></i></div>
+        <h3>CCTV Operator</h3>
+        <p>Ingest video feeds, initialize AI tracking jobs, and monitor real-time inference status on the active floor.</p>
+        <div class="role-arrow">Access Terminal <i class="fa-solid fa-arrow-right"></i></div>
+    </a>
+
+    <!-- Investigator Card -->
+    <a href="{% url 'login' %}" class="role-card">
+        <div class="role-icon"><i class="fa-solid fa-magnifying-glass"></i></div>
+        <h3>Investigator</h3>
+        <p>Audit system-flagged anomalies, review high-risk evidence clips, and generate official PDF incident reports.</p>
+        <div class="role-arrow">Review Cases <i class="fa-solid fa-arrow-right"></i></div>
+    </a>
+
+    <!-- Administrator Card -->
+    <a href="{% url 'login' %}" class="role-card">
+        <div class="role-icon"><i class="fa-solid fa-shield-halved"></i></div>
+        <h3>System Root</h3>
+        <p>Full-scope portal access. Manage dataset registries, user hierarchies, global deletions, and secure audit logs.</p>
+        <div class="role-arrow">Access Root <i class="fa-solid fa-arrow-right"></i></div>
+    </a>
+</div>
+
+<script>
+    // Interactive Typewriter Effect
+    const words = ["Examination Halls.", "Offline Security.", "Threat Detection.", "Fair Assessments."];
+    let i = 0;
+    let timer;
+
+    function typingEffect() {
+        let word = words[i].split("");
+        var loopTyping = function() {
+            if (word.length > 0) {
+                document.getElementById('typewriter').innerHTML += word.shift();
+            } else {
+                deletingEffect();
+                return false;
+            };
+            timer = setTimeout(loopTyping, 100);
+        };
+        loopTyping();
+    };
+
+    function deletingEffect() {
+        let word = words[i].split("");
+        var loopDeleting = function() {
+            if (word.length > 0) {
+                word.pop();
+                document.getElementById('typewriter').innerHTML = word.join("");
+            } else {
+                if (words.length > (i + 1)) {
+                    i++;
+                } else {
+                    i = 0;
+                };
+                typingEffect();
+                return false;
+            };
+            timer = setTimeout(loopDeleting, 50);
+        };
+        setTimeout(loopDeleting, 2000); // Wait 2 seconds before deleting
+    };
+
+    // Start effect on load
+    window.onload = typingEffect;
+</script>
+{% endblock %}

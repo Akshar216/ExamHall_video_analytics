@@ -1,0 +1,221 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}PrOwL - Generated Reports{% endblock %}
+
+{% block content %}
+<style>
+    /* Gemini-style Report Hub Layout */
+    .reports-layout {
+        display: grid;
+        grid-template-columns: 300px 1fr;
+        gap: 20px;
+        height: calc(100vh - 100px);
+        width: 100%;
+    }
+
+    /* History Sidebar Panel */
+    .history-sidebar {
+        background: #FFFFFF;
+        border-radius: var(--radius-lg);
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        box-shadow: var(--shadow-soft);
+        border: 1px solid #E2E8F0;
+        overflow: hidden;
+    }
+
+    .history-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        overflow-y: auto;
+        margin-top: 15px;
+        padding-right: 4px;
+    }
+
+    .history-item {
+        padding: 12px 14px;
+        border-radius: 10px;
+        background: #F8FAFC;
+        border: 1px solid #E2E8F0;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        text-align: left;
+    }
+
+    .history-item:hover {
+        background: #F1F5F9;
+        border-color: #CBD5E1;
+    }
+
+    .history-item.active {
+        background: #EFF6FF;
+        border-color: #3B82F6;
+    }
+
+    /* Report Viewer Panel */
+    .report-viewer-card {
+        background: #FFFFFF;
+        border-radius: var(--radius-lg);
+        padding: 30px;
+        box-shadow: var(--shadow-soft);
+        border: 1px solid #E2E8F0;
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+    }
+
+    .report-meta-box {
+        background: #F8FAFC;
+        border: 1px solid #E2E8F0;
+        border-radius: 12px;
+        padding: 16px;
+        margin: 20px 0;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+    }
+</style>
+
+<div class="dashboard-wrapper">
+    <!-- Main Left Navigation Sidebar -->
+    <aside class="sidebar">
+        <div class="brand-logo">
+            <img src="{% static 'images/prowl_logo.png' %}" alt="PrOwL Logo">
+        </div>
+        
+        <nav class="sidebar-nav">
+            <ul>
+                <li><a href="{% url 'dashboard' %}"><i class="fa-solid fa-table-cells-large"></i> <span data-i18n="nav_dashboard">Dashboard</span></a></li>
+                <li><a href="{% url 'analytics' %}"><i class="fa-solid fa-video"></i> <span data-i18n="nav_analytics">Analytics</span></a></li>
+                <li><a href="{% url 'upload' %}"><i class="fa-solid fa-cloud-arrow-up"></i> <span data-i18n="nav_upload">Upload</span></a></li>
+                <li><a href="#" class="active"><i class="fa-regular fa-file-lines"></i> <span data-i18n="nav_reports">Reports</span></a></li>
+                <li><a href="{% url 'settings' %}" class="{% if request.resolver_match.url_name == 'settings' %}active{% endif %}"><i class="fa-solid fa-gear"></i> <span data-i18n="nav_settings">Settings</span></a></li>
+            </ul>
+        </nav>
+
+        <div class="logout-container" style="margin-top: auto; margin-bottom: 10px;">
+            <a href="{% url 'logout' %}" style="display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 12px; font-size: 0.95rem; font-weight: 700; color: #EF4444; background: #FEE2E2; text-decoration: none;">
+                <i class="fa-solid fa-right-from-bracket"></i> <span data-i18n="logout">Logout</span>
+            </a>
+        </div>
+
+        <img src="{% static 'images/owl_watermark.png' %}" alt="" class="sidebar-watermark">
+    </aside>
+
+    <!-- Main Reports Content Area -->
+    <main class="main-content">
+        <header class="top-header">
+            <div class="header-search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" placeholder="search reports..." data-i18n-placeholder="search_reports_placeholder">
+            </div>
+
+            <!-- Language Dropdown -->
+            <div class="language-picker" style="display: flex; align-items: center; gap: 6px; background: #FFFFFF; padding: 8px 14px; border-radius: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.03);">
+                <i class="fa-solid fa-globe" style="color: var(--text-muted);"></i>
+                <select id="languageSelect" onchange="changeLanguage(this.value)" style="border: none; background: transparent; font-weight: 700; font-size: 0.85rem; color: #111827; outline: none; cursor: pointer;">
+                    <option value="en">English</option>
+                    <option value="hi">हिंदी (Hindi)</option>
+                    <option value="es">Español (Spanish)</option>
+                    <option value="fr">Français (French)</option>
+                </select>
+            </div>
+
+            <div class="header-user">
+                <div class="user-avatar">
+                    <i class="fa-solid fa-user"></i>
+                </div>
+                <div class="user-meta">
+                    <div class="name">{{ user.get_full_name|default:user.username }}</div>
+                    <div class="id">Agent Id : {{ user.id|stringformat:"04d" }}</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Gemini Style Dual-Pane Reports Hub -->
+        <div class="reports-layout">
+            
+            <!-- Left History Panel (Mock Recent Reports) -->
+            <div class="history-sidebar">
+                <h3 style="font-size: 1rem; font-weight: 800; color: #1E293B; display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-clock-rotate-left"></i> <span data-i18n="recent_reports_title">Recent Reports</span>
+                </h3>
+                <div class="history-list">
+                    
+                    <!-- Report Item 1 (Active by default) -->
+                    <div class="history-item active" onclick="loadReport(this, 'Audit Report #1092 - CS402 Exam Hall', 'Aug 20, 2026 - 11:45 AM', '94/100', 'ByteTrack model telemetry observed minor unauthorized wrist motion anomalies in Section B. Total student headcount verified at 48. Overall session integrity remains strong with an index of 94/100.')">
+                        <div style="font-size: 0.8rem; font-weight: 800; color: #1E293B; margin-bottom: 2px;">Audit Report #1092</div>
+                        <div style="font-size: 0.7rem; color: #64748B;">Aug 20, 2026 - 11:45 AM</div>
+                    </div>
+
+                    <!-- Report Item 2 -->
+                    <div class="history-item" onclick="loadReport(this, 'Audit Report #1091 - Auditorium Hall B', 'Aug 19, 2026 - 04:20 PM', '88/100', 'YOLOl1-nano detection engine logged 3 secondary device flags during the second half of the session. Escalated automatically to senior proctoring agent desk.')">
+                        <div style="font-size: 0.8rem; font-weight: 800; color: #1E293B; margin-bottom: 2px;">Audit Report #1091</div>
+                        <div style="font-size: 0.7rem; color: #64748B;">Aug 19, 2026 - 04:20 PM</div>
+                    </div>
+
+                    <!-- Report Item 3 -->
+                    <div class="history-item" onclick="loadReport(this, 'Audit Report #1090 - Main Complex Lab 4', 'Aug 18, 2026 - 09:15 AM', '99/100', 'Routine scan completed with zero high-risk anomalies reported. Candidate postures stable, environment ambient noise levels within compliant standard bounds.')">
+                        <div style="font-size: 0.8rem; font-weight: 800; color: #1E293B; margin-bottom: 2px;">Audit Report #1090</div>
+                        <div style="font-size: 0.7rem; color: #64748B;">Aug 18, 2026 - 09:15 AM</div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Right Active Report Viewer Panel -->
+            <div class="report-viewer-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #E2E8F0; padding-bottom: 15px;">
+                    <div>
+                        <h2 id="viewTitle" style="font-size: 1.4rem; font-weight: 800; color: #0F172A; margin-bottom: 4px;">Audit Report #1092 - CS402 Exam Hall</h2>
+                        <p id="viewDate" style="font-size: 0.8rem; color: #64748B;">Generated on Aug 20, 2026 - 11:45 AM</p>
+                    </div>
+                    <button onclick="window.print()" class="action-btn-view" style="display: flex; align-items: center; gap: 6px;">
+                        <i class="fa-solid fa-print"></i> <span data-i18n="print_report">Print PDF</span>
+                    </button>
+                </div>
+
+                <div class="report-meta-box">
+                    <div>
+                        <div style="font-size: 0.7rem; font-weight: 700; color: #64748B; text-transform: uppercase;" data-i18n="meta_agent">Generating Agent</div>
+                        <div style="font-weight: 800; font-size: 0.95rem; color: #1E293B; margin-top: 2px;">{{ user.username|default:"Super Man" }}</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.7rem; font-weight: 700; color: #64748B; text-transform: uppercase;" data-i18n="meta_integrity">Session Integrity Score</div>
+                        <div id="viewIntegrity" style="font-weight: 800; font-size: 0.95rem; color: #10B981; margin-top: 2px;">94/100</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.7rem; font-weight: 700; color: #64748B; text-transform: uppercase;" data-i18n="meta_status">Status</div>
+                        <div style="font-weight: 800; font-size: 0.95rem; color: #3B82F6; margin-top: 2px;" data-i18n="status_verified">Verified Audit</div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 10px;">
+                    <h4 style="font-size: 0.9rem; font-weight: 800; color: #334155; margin-bottom: 10px; text-transform: uppercase;" data-i18n="executive_summary">Executive Summary & Telemetry Logs</h4>
+                    <div id="viewSummary" style="font-size: 0.9rem; color: #334155; line-height: 1.6; background: #F8FAFC; border: 1px solid #E2E8F0; padding: 20px; border-radius: 12px;">
+                        ByteTrack model telemetry observed minor unauthorized wrist motion anomalies in Section B. Total student headcount verified at 48. Overall session integrity remains strong with an index of 94/100.
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+
+<!-- Frontend Click Handler Script -->
+<script>
+    function loadReport(element, title, date, score, summary) {
+        document.getElementById('viewTitle').innerText = title;
+        document.getElementById('viewDate').innerText = "Generated on " + date;
+        document.getElementById('viewIntegrity').innerText = score;
+        document.getElementById('viewSummary').innerText = summary;
+
+        // Manage active pill styling in sidebar list
+        document.querySelectorAll('.history-item').forEach(el => el.classList.remove('active'));
+        element.classList.add('active');
+    }
+</script>
+{% endblock %}
