@@ -20,6 +20,7 @@ media/frames/
 media/clips/
 media/reports/
 outputs/
+my_project/outputs/
 
 # ML model weights & checkpoints
 *.pt
@@ -36,6 +37,7 @@ train/
 valid/
 test/
 ai_engine/data/
+my_project/ai_engine/data/
 data/
 
 # Jupyter
