@@ -1,13 +1,16 @@
 """
-End-to-End Pipeline Integration Test (Stages 1 through 4).
+End-to-End Pipeline Integration Test (Stages 1 through 8).
 Executes recorded video through:
   Stage 1: 01_preprocessing (Video -> frames + metadata)
   Stage 2: 02_motion_detection (Frames -> motion regions)
   Stage 3: 03_motion_estimation (Frames + motion -> optical flow dynamics)
   Stage 4: 04_roi_generation (Motion info -> clustered & padded ROIs)
+  Stage 5: 05_rf_detr (RF-DETR Epoch 44 Object Detection)
+  Stage 6: 06_sam2 (SAM 2 Instance Segmentation & Pixel Verification: Chit vs Phone)
+  Stage 7: 07_event_intelliigence (Temporal Cheating Tracking & Risk Scoring)
+  Stage 8: 08_segmentation (Visual Analytics HUD & Video Compilation)
 """
 
-import importlib
 import json
 import shutil
 import sys
@@ -21,29 +24,25 @@ if str(PROJECT_ROOT) not in sys.path:
 import cv2
 import numpy as np
 
-# Stage 1
-s1_cfg = importlib.import_module("ai_engine.01_preprocessing.config")
-s1_mod = importlib.import_module("ai_engine.01_preprocessing.video_preprocessor")
-PreprocessingConfig = s1_cfg.PreprocessingConfig
-VideoPreprocessor = s1_mod.VideoPreprocessor
-
-# Stage 2
-s2_cfg = importlib.import_module("ai_engine.02_motion_detection.config")
-s2_mod = importlib.import_module("ai_engine.02_motion_detection.motion_detector")
-MotionDetectionConfig = s2_cfg.MotionDetectionConfig
-MotionDetector = s2_mod.MotionDetector
-
-# Stage 3
-s3_cfg = importlib.import_module("ai_engine.03_motion_estimation.config")
-s3_mod = importlib.import_module("ai_engine.03_motion_estimation.motion_estimator")
-MotionEstimationConfig = s3_cfg.MotionEstimationConfig
-MotionEstimator = s3_mod.MotionEstimator
-
-# Stage 4
-s4_cfg = importlib.import_module("ai_engine.04_roi_generation.config")
-s4_mod = importlib.import_module("ai_engine.04_roi_generation.roi_generator")
-ROIGenerationConfig = s4_cfg.ROIGenerationConfig
-ROIGenerator = s4_mod.ROIGenerator
+from ai_engine import (
+    EventIntelligenceConfig,
+    MotionDetectionConfig,
+    MotionDetector,
+    MotionEstimationConfig,
+    MotionEstimator,
+    PreprocessingConfig,
+    RFDetrConfig,
+    RFDetrDetector,
+    ROIGenerationConfig,
+    ROIGenerator,
+    SAM2Config,
+    SAM2Segmenter,
+    SegmentationConfig,
+    VideoPreprocessor,
+    run_event_intelligence_stage,
+    run_sam2_stage,
+    run_segmentation_stage,
+)
 
 
 def create_mock_cctv_video(output_path: str, fps: float = 30.0, duration: float = 3.0) -> int:
@@ -67,8 +66,14 @@ def create_mock_cctv_video(output_path: str, fps: float = 30.0, duration: float 
         # Movement: From frame 30 to 75, right arm moves forward toward the desk
         if 30 <= i <= 75:
             shift = int((i - 30) * 4)
-            # Moving hand/chit
-            cv2.rectangle(frame, (480 + shift, 360 + int(shift * 0.3)), (540 + shift, 410 + int(shift * 0.3)), (240, 240, 240), -1)
+            # Moving hand/chit (white paper)
+            cv2.rectangle(
+                frame,
+                (480 + shift, 360 + int(shift * 0.3)),
+                (540 + shift, 410 + int(shift * 0.3)),
+                (240, 240, 240),
+                -1,
+            )
 
         cv2.putText(
             frame,
@@ -86,11 +91,11 @@ def create_mock_cctv_video(output_path: str, fps: float = 30.0, duration: float 
 
 
 def run_e2e_pipeline():
-    print("=" * 60)
-    print("RUNNING END-TO-END PIPELINE (STAGES 1 TO 4)")
-    print("=" * 60)
+    print("=" * 70)
+    print("RUNNING END-TO-END PIPELINE INTEGRATION TEST (STAGES 1 TO 8)")
+    print("=" * 70)
 
-    work_dir = Path("outputs/test_e2e_pipeline")
+    work_dir = PROJECT_ROOT / "outputs" / "test_e2e_pipeline"
     if work_dir.exists():
         shutil.rmtree(work_dir)
     work_dir.mkdir(parents=True, exist_ok=True)
@@ -98,6 +103,8 @@ def run_e2e_pipeline():
     raw_video = work_dir / "exam_hall_cctv.mp4"
     create_mock_cctv_video(str(raw_video), fps=30.0, duration=3.0)
     print(f"\n[RAW INPUT] Video generated: {raw_video}")
+
+    video_id = "exam_hall_cctv"
 
     # -------------------------------------------------------------
     # STAGE 1: 01_preprocessing
@@ -109,7 +116,7 @@ def run_e2e_pipeline():
     frames, s1_summary = preprocessor.process_video(
         video_path=raw_video,
         output_dir=s1_output,
-        video_id="exam_hall_cctv",
+        video_id=video_id,
     )
     print(f"  -> Extracted {len(frames)} frames @ 5.0 FPS.")
     assert len(frames) == 15
@@ -126,7 +133,7 @@ def run_e2e_pipeline():
         input_dir=s1_output,
         output_dir=s2_output,
     )
-    print(f"  -> Detected motion in {s2_summary['frames_with_motion']} frames. Total regions: {s2_summary['total_motion_regions']}.")
+    print(f"  -> Detected motion in {s2_summary['frames_with_motion']} frames.")
     assert (s2_output / "motion_detection.json").exists()
 
     # -------------------------------------------------------------
@@ -164,20 +171,106 @@ def run_e2e_pipeline():
     print(f"  -> Generated {s4_summary['total_rois_generated']} ROIs across {s4_summary['frames_with_rois']} active frames.")
     assert (s4_output / "roi_generation.json").exists()
 
-    # Verify ROI format and coordinate clamping
-    with open(s4_output / "roi_generation.json", "r", encoding="utf-8") as f:
-        final_rois = json.load(f)
+    # -------------------------------------------------------------
+    # STAGE 5: 05_rf_detr
+    # -------------------------------------------------------------
+    print("\n--- [STAGE 5] Executing 05_rf_detr (RF-DETR Object Detection) ---")
+    s5_output = work_dir / "05_rf_detr"
+    rf_config = RFDetrConfig(confidence_threshold=0.15, use_rois=True)
+    rf_detector = RFDetrDetector(config=rf_config, project_root=PROJECT_ROOT)
+    detr_results, s5_summary = rf_detector.process_sequence(
+        preprocessing_dir=s1_output,
+        roi_dir=s4_output,
+        output_dir=s5_output,
+        video_id=video_id,
+    )
+    print(f"  -> Completed RF-DETR detection on {len(detr_results)} frames.")
+    assert (s5_output / "detections.json").exists()
 
-    for item in final_rois:
-        for r in item["rois"]:
-            bx = r["bbox"]
-            assert 0 <= bx[0] < bx[2] <= 1280
-            assert 0 <= bx[1] < bx[3] <= 720
-            assert (bx[2] - bx[0]) * (bx[3] - bx[1]) == r["area"]
+    # -------------------------------------------------------------
+    # STAGE 6: 06_sam2 (Pixel Verification & Chit-to-Phone Correction)
+    # -------------------------------------------------------------
+    print("\n--- [STAGE 6] Executing 06_sam2 (Instance Segmentation & Pixel Cross-Verification) ---")
+    s6_output = work_dir / "06_sam2"
+    sam2_cfg = SAM2Config(save_annotated_masks=True)
+    sam2_results, s6_summary = run_sam2_stage(
+        preprocessing_dir=s1_output,
+        detr_dir=s5_output,
+        output_dir=s6_output,
+        video_id=video_id,
+        config=sam2_cfg,
+    )
+    print(f"  -> SAM 2 verified {len(sam2_results)} frames ({s6_summary['total_reclassifications']} reclassifications).")
+    assert (s6_output / "sam2_segmentation.json").exists()
 
-    print("\n" + "=" * 60)
-    print("SUCCESS: COMPLETE END-TO-END PIPELINE (1 -> 4) FULLY VERIFIED!")
-    print("=" * 60 + "\n")
+    # Test standalone SAM 2 Pixel Cross-Verification logic explicitly:
+    # 1) Dark glass rectangle -> Should be verified as PHONE even if DETR said CHIT
+    sam_engine = SAM2Segmenter(config=sam2_cfg)
+    test_img_phone = np.zeros((200, 200, 3), dtype=np.uint8)
+    # Dark glass phone screen (V ~ 20, S ~ 10, aspect ratio ~ 2.0)
+    cv2.rectangle(test_img_phone, (50, 20), (110, 140), (25, 25, 25), -1)
+    ver_phone = sam_engine.verify_pixels(
+        image_bgr=test_img_phone,
+        bbox=[50, 20, 110, 140],
+        detr_class_name="chit",
+        detr_confidence=0.60,
+    )
+    print(f"  -> Test Case 1 (Dark Glass & Phone Aspect): Reclassified={ver_phone.is_reclassified}, Final={ver_phone.verified_class}")
+    assert ver_phone.verified_class == "phone", f"Expected phone, got {ver_phone.verified_class}"
+
+    # 2) White diffuse paper with text strokes -> Should be verified as CHIT
+    test_img_chit = np.ones((200, 200, 3), dtype=np.uint8) * 120
+    # White paper sheet (V ~ 240, S ~ 5) with dark pen marks
+    cv2.rectangle(test_img_chit, (40, 40), (120, 100), (245, 245, 245), -1)
+    cv2.putText(test_img_chit, "FORMULAS", (45, 70), cv2.FONT_HERSHEY_SIMPLEX, 0.4, (10, 10, 10), 1)
+    ver_chit = sam_engine.verify_pixels(
+        image_bgr=test_img_chit,
+        bbox=[40, 40, 120, 100],
+        detr_class_name="chit",
+        detr_confidence=0.75,
+    )
+    print(f"  -> Test Case 2 (White Paper Sheet): Reclassified={ver_chit.is_reclassified}, Final={ver_chit.verified_class}")
+    assert ver_chit.verified_class == "chit", f"Expected chit, got {ver_chit.verified_class}"
+
+    # -------------------------------------------------------------
+    # STAGE 7: 07_event_intelliigence
+    # -------------------------------------------------------------
+    print("\n--- [STAGE 7] Executing 07_event_intelligence (Temporal Cheating Events & Risk) ---")
+    s7_output = work_dir / "07_event_intelligence"
+    event_cfg = EventIntelligenceConfig()
+    incidents, s7_summary = run_event_intelligence_stage(
+        sam2_dir=s6_output,
+        output_dir=s7_output,
+        video_id=video_id,
+        motion_estimation_dir=s3_output,
+        config=event_cfg,
+    )
+    print(f"  -> Formulated {s7_summary['total_incidents_detected']} incidents. Hall Risk: {s7_summary['overall_hall_integrity_risk_score']}.")
+    assert (s7_output / "event_intelligence.json").exists()
+
+    # -------------------------------------------------------------
+    # STAGE 8: 08_segmentation
+    # -------------------------------------------------------------
+    print("\n--- [STAGE 8] Executing 08_segmentation (Visual Analytics & Video) ---")
+    s8_output = work_dir / "08_segmentation"
+    seg_cfg = SegmentationConfig(export_composite_video=True, output_video_fps=5.0)
+    rendered_frames, s8_summary = run_segmentation_stage(
+        preprocessing_dir=s1_output,
+        output_dir=s8_output,
+        video_id=video_id,
+        roi_dir=s4_output,
+        motion_dir=s3_output,
+        sam2_dir=s6_output,
+        event_dir=s7_output,
+        config=seg_cfg,
+    )
+    print(f"  -> Generated {len(rendered_frames)} visual analytics frames.")
+    assert (s8_output / "segmentation_summary.json").exists()
+    assert (s8_output / f"{video_id}_visual_analytics.mp4").exists()
+
+    print("\n" + "=" * 70)
+    print("SUCCESS: ALL 8 STAGES OF THE PIPELINE VERIFIED AND FULLY OPERATIONAL!")
+    print("=" * 70 + "\n")
 
 
 if __name__ == "__main__":

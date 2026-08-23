@@ -19,6 +19,7 @@ media/uploads/
 media/frames/
 media/clips/
 media/reports/
+outputs/
 
 # ML model weights & checkpoints
 *.pt
